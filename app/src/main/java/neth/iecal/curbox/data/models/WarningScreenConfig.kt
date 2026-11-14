@@ -37,6 +37,13 @@ data class AppBlockerWarningScreenConfig(
     /** For app groups, grant access only for the current selected-app session. */
     val isOnOpenConfig: Boolean = false,
     val externalUnlockCondition: ExternalUnlockCondition? = null,
+    /** For app groups, wait longer after each unlock before the next one. Resets at the day end. */
+    val isUnlockGapEnabled: Boolean = false,
+    val unlockGapStartMn: Int = 1,
+    val unlockGapStepMn: Int = 1,
+    val unlockGapMaxMn: Int = 30,
+    /** Keep the screen on during the wait, and start the wait over if the screen turns off. */
+    val restartWaitWhenScreenOff: Boolean = false,
 )
 
 class WarningMessagesAdapter : TypeAdapter<List<String>>() {
