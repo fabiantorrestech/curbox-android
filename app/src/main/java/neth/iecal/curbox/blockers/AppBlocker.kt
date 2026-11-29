@@ -35,6 +35,7 @@ import neth.iecal.curbox.utils.isActivePackage
 import neth.iecal.curbox.utils.nextChangeAfter
 import java.util.Calendar
 import java.util.concurrent.ConcurrentHashMap
+import neth.iecal.curbox.data.models.QuickBrowserConfig
 
 class AppBlocker : BaseBlocker() {
 
@@ -70,7 +71,8 @@ class AppBlocker : BaseBlocker() {
         val groupId: String,
         val config: AppGroupConfig,
         val groupPackages: List<String>,
-        val warningConfig: AppBlockerWarningScreenConfig
+        val warningConfig: AppBlockerWarningScreenConfig,
+        val quickBrowser: QuickBrowserConfig
     )
 
     private val blockedAppsList = ConcurrentHashMap<String, MutableList<AppGroupEntry>>()
@@ -94,6 +96,8 @@ class AppBlocker : BaseBlocker() {
 
     private val ignoredApps = mutableListOf("com.android.systemui")
 
+    private val quickBrowser by lazy { QuickBrowserTracker(service) }
+
     fun doAppBlockerCheck(event: AccessibilityEvent?) {
         if (event == null || (event.eventType and TARGET_EVENTS_MASK) == 0) return
 
@@ -106,7 +110,9 @@ class AppBlocker : BaseBlocker() {
             return
         }
 
-        if (lastPackage == packageName || ignoredApps.contains(packageName)) {
+        // A browser can switch between its full window and a quick window without changing package
+        val isNewBrowserScreen = quickBrowser.onWindowEvent(event, packageName, System.currentTimeMillis())
+        if ((lastPackage == packageName && !isNewBrowserScreen) || ignoredApps.contains(packageName)) {
             return
         }
         if (!service.isActivePackage(packageName)) return
@@ -114,6 +120,7 @@ class AppBlocker : BaseBlocker() {
         clearFinishedOnEachOpenSessions(packageName)
 
         val now = System.currentTimeMillis()
+        quickBrowser.onForegroundPackage(packageName, now)
 
         blockedAppsList[packageName]?.let { entries ->
             for (entry in entries) {
@@ -131,6 +138,11 @@ class AppBlocker : BaseBlocker() {
                         )
                     }
                     continue
+                }
+                when (quickBrowserDecision(entry, packageName, now)) {
+                    QuickBrowserDecision.LET_THROUGH -> continue
+                    QuickBrowserDecision.WAIT -> return
+                    QuickBrowserDecision.APPLY_RULES -> Unit
                 }
 
                 notificationManager.stopTimer()
@@ -151,6 +163,11 @@ class AppBlocker : BaseBlocker() {
                         )
                     }
                     continue
+                }
+                when (quickBrowserDecision(entry, packageName, now)) {
+                    QuickBrowserDecision.LET_THROUGH -> continue
+                    QuickBrowserDecision.WAIT -> return
+                    QuickBrowserDecision.APPLY_RULES -> Unit
                 }
 
                 val currentUsage = runBlocking {
@@ -192,6 +209,16 @@ class AppBlocker : BaseBlocker() {
         showNextCooldownNotification()
 
         lastPackage = packageName
+    }
+
+    /** Whether the group's rules apply to the browser screen in front. A WAIT checks again shortly. */
+    private fun quickBrowserDecision(entry: AppGroupEntry, packageName: String, now: Long): QuickBrowserDecision {
+        val decision = quickBrowser.decide(entry.quickBrowser, packageName, now)
+        if (decision == QuickBrowserDecision.WAIT) {
+            setUpForcedRefreshChecker("quick_browser:$packageName", quickBrowser.nextRecheckAt(now))
+        }
+        Log.d("AppBlocker", "Quick browser $packageName for group ${entry.groupId}: $decision")
+        return decision
     }
 
     /**
@@ -260,7 +287,8 @@ class AppBlocker : BaseBlocker() {
                             group.id,
                             config,
                             groupPackages,
-                            group.warningScreenConfig
+                            group.warningScreenConfig,
+                            group.quickBrowser
                         )
                         groupPackages.forEach { pkg ->
                             newBlockedAppsList.getOrPut(pkg) { mutableListOf() }.add(entry)

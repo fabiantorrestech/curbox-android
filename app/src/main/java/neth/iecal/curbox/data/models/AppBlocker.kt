@@ -12,6 +12,7 @@ data class AppGroup(
     val autoAddNewApps: Boolean = false,
     // Advanced after every check, so an auto-added app the user removes stays removed.
     val autoAddCheckedUntilMs: Long = 0L,
+    val quickBrowser: QuickBrowserConfig = QuickBrowserConfig(),
     // Kept only so settings written by older versions can be migrated.
     @Deprecated("Use config")
     val blockingType: AppBlockingType = AppBlockingType.Usage, // "USAGE" or "TIME"

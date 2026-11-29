@@ -21,8 +21,12 @@ import neth.iecal.curbox.R
 import neth.iecal.curbox.data.models.AppBlockerWarningScreenConfig
 import neth.iecal.curbox.data.models.AppGroup
 import neth.iecal.curbox.data.models.AppGroupConfig
+import neth.iecal.curbox.data.models.QuickBrowserConfig
+import neth.iecal.curbox.data.models.QuickBrowserOpenerMode
+import neth.iecal.curbox.databinding.DialogQuickBrowserBinding
 import neth.iecal.curbox.databinding.FragmentCreateAppGroupBinding
 import neth.iecal.curbox.ui.activity.SelectAppsActivity
+import neth.iecal.curbox.utils.QuickBrowserApps
 import neth.iecal.curbox.utils.scheduleConflictsWith
 import java.util.UUID
 
@@ -51,6 +55,24 @@ class CreateAppGroupFragment : Fragment() {
                 updateSelectAppsButton()
             }
         }
+    }
+
+    private var quickBrowserConfig = QuickBrowserConfig()
+    // The open quick browser dialog, so the app picker result can refresh it
+    private var quickBrowserDialogBinding: DialogQuickBrowserBinding? = null
+
+    private val selectOpenersLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != AppCompatActivity.RESULT_OK) return@registerForActivityResult
+        val apps = result.data?.getStringArrayListExtra("SELECTED_APPS") ?: return@registerForActivityResult
+        quickBrowserConfig = if (quickBrowserConfig.openerMode == QuickBrowserOpenerMode.EXCEPT) {
+            quickBrowserConfig.copy(exceptOpeners = apps.toList())
+        } else {
+            quickBrowserConfig.copy(onlyOpeners = apps.toList())
+        }
+        quickBrowserDialogBinding?.let(::bindQuickBrowserDialog)
+        updateQuickBrowserRow()
     }
 
     private var isDeleting = false
@@ -87,6 +109,7 @@ class CreateAppGroupFragment : Fragment() {
                         binding.etGroupName.setText(group.name)
                         selectedApps = ArrayList(group.selectedPackages)
                         autoAddNewApps = group.autoAddNewApps
+                        quickBrowserConfig = group.quickBrowser
                         updateSelectAppsButton()
 
                         binding.btnDeleteGroup.visibility = View.VISIBLE
@@ -110,6 +133,7 @@ class CreateAppGroupFragment : Fragment() {
         }
 
         binding.btnSelectApps.setOnClickListener { openAppSelector() }
+        binding.btnQuickBrowser.setOnClickListener { showQuickBrowserDialog() }
 
         binding.btnConfigureSchedule.setOnClickListener { openScheduleEditor() }
         binding.btnConfigureUsage.setOnClickListener { openUsageEditor() }
@@ -179,7 +203,8 @@ class CreateAppGroupFragment : Fragment() {
             autoAddNewApps = autoAddNewApps,
             autoAddCheckedUntilMs =
                 if (autoAddNewApps && targetExistingGroup?.autoAddNewApps == true) targetExistingGroup.autoAddCheckedUntilMs
-                else System.currentTimeMillis()
+                else System.currentTimeMillis(),
+            quickBrowser = quickBrowserConfig
         )
 
         val conflicts = newGroup.scheduleConflictsWith(viewModel.groups.value)
@@ -240,6 +265,87 @@ class CreateAppGroupFragment : Fragment() {
             if (autoAddNewApps) R.string.select_apps_count_plus_new else R.string.select_apps_count,
             selectedApps.size
         )
+        updateQuickBrowserRow()
+    }
+
+    /** The row shows only when the group blocks a browser that has quick windows. */
+    private fun updateQuickBrowserRow() {
+        if (_binding == null) return
+        val packageManager = requireContext().packageManager
+        val hasBrowser = selectedApps.any { QuickBrowserApps.supportsQuickWindows(packageManager, it) }
+        binding.btnQuickBrowser.visibility = if (hasBrowser) View.VISIBLE else View.GONE
+        val config = quickBrowserConfig
+        binding.btnQuickBrowser.text = when {
+            !config.isEnabled -> getString(R.string.quick_browser_row_off)
+            config.openerMode == QuickBrowserOpenerMode.ONLY ->
+                getString(R.string.quick_browser_row_only, config.onlyOpeners.size)
+            config.openerMode == QuickBrowserOpenerMode.EXCEPT ->
+                getString(R.string.quick_browser_row_except, config.exceptOpeners.size)
+            else -> getString(R.string.quick_browser_row_all)
+        }
+    }
+
+    private fun showQuickBrowserDialog() {
+        val dialogBinding = DialogQuickBrowserBinding.inflate(layoutInflater)
+        quickBrowserDialogBinding = dialogBinding
+        bindQuickBrowserDialog(dialogBinding)
+
+        dialogBinding.switchQuickWindows.setOnCheckedChangeListener { _, isChecked ->
+            quickBrowserConfig = quickBrowserConfig.copy(isEnabled = isChecked)
+            bindQuickBrowserDialog(dialogBinding)
+        }
+        dialogBinding.switchWebApps.setOnCheckedChangeListener { _, isChecked ->
+            quickBrowserConfig = quickBrowserConfig.copy(allowWebApps = isChecked)
+        }
+        dialogBinding.groupOpenerMode.setOnCheckedChangeListener { _, checkedId ->
+            val mode = when (checkedId) {
+                R.id.opener_only -> QuickBrowserOpenerMode.ONLY
+                R.id.opener_except -> QuickBrowserOpenerMode.EXCEPT
+                else -> QuickBrowserOpenerMode.ALL
+            }
+            quickBrowserConfig = quickBrowserConfig.copy(openerMode = mode)
+            bindQuickBrowserDialog(dialogBinding)
+        }
+        dialogBinding.btnPickOpeners.setOnClickListener { openOpenerSelector() }
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.quick_browser_title)
+            .setView(dialogBinding.root)
+            .setPositiveButton(R.string.done, null)
+            .setOnDismissListener {
+                quickBrowserDialogBinding = null
+                updateQuickBrowserRow()
+            }
+            .show()
+    }
+
+    private fun bindQuickBrowserDialog(dialogBinding: DialogQuickBrowserBinding) {
+        val config = quickBrowserConfig
+        dialogBinding.switchQuickWindows.isChecked = config.isEnabled
+        dialogBinding.quickBrowserOptions.visibility = if (config.isEnabled) View.VISIBLE else View.GONE
+        dialogBinding.switchWebApps.isChecked = config.allowWebApps
+        dialogBinding.groupOpenerMode.check(
+            when (config.openerMode) {
+                QuickBrowserOpenerMode.ALL -> R.id.opener_all
+                QuickBrowserOpenerMode.ONLY -> R.id.opener_only
+                QuickBrowserOpenerMode.EXCEPT -> R.id.opener_except
+            }
+        )
+        dialogBinding.btnPickOpeners.visibility =
+            if (config.openerMode == QuickBrowserOpenerMode.ALL) View.GONE else View.VISIBLE
+        dialogBinding.btnPickOpeners.text =
+            getString(R.string.quick_browser_pick_apps, pickedOpeners(config).size)
+    }
+
+    private fun pickedOpeners(config: QuickBrowserConfig): List<String> =
+        if (config.openerMode == QuickBrowserOpenerMode.EXCEPT) config.exceptOpeners else config.onlyOpeners
+
+    private fun openOpenerSelector() {
+        val intent = Intent(requireContext(), SelectAppsActivity::class.java).apply {
+            putStringArrayListExtra("PRE_SELECTED_APPS", ArrayList(pickedOpeners(quickBrowserConfig)))
+            putExtra("ALLOW_CUSTOM_APPS", false)
+        }
+        selectOpenersLauncher.launch(intent)
     }
 
     private fun openScheduleEditor() {
