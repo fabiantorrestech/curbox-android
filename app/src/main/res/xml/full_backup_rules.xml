@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Filtered notifications can hold private text, so they never leave the phone. -->
+<full-backup-content>
+    <exclude domain="database" path="notification_filter.db" />
+    <exclude domain="database" path="notification_filter.db-wal" />
+    <exclude domain="database" path="notification_filter.db-shm" />
+</full-backup-content>

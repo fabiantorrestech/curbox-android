@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification filter rule pills: green for allowed -->
+    <color name="nf_pill_allowed_bg">#1E3B26</color>
+    <color name="nf_pill_allowed_fg">#A7E3B4</color>
+</resources>

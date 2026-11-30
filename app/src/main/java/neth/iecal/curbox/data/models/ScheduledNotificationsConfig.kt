@@ -9,7 +9,8 @@ import java.util.Calendar
 data class ScheduledNotificationsConfig(
     val isActive: Boolean = false,
     val allowedApps: List<String> = emptyList(),
-    val deliveryMinutes: List<Int> = listOf(9 * 60, 13 * 60, 18 * 60)
+    val deliveryMinutes: List<Int> = listOf(9 * 60, 13 * 60, 18 * 60),
+    val filter: NotificationFilterConfig = NotificationFilterConfig()
 ) {
     companion object {
         const val MAX_DELIVERY_TIMES = 12

@@ -1,6 +1,7 @@
 package neth.iecal.curbox.utils
 
 import com.google.gson.Gson
+import neth.iecal.curbox.blockers.NotificationFilterRules
 import neth.iecal.curbox.data.models.AppBlockerWarningScreenConfig
 import neth.iecal.curbox.data.models.AppBlockingType
 import neth.iecal.curbox.data.models.AppGroup
@@ -203,8 +204,13 @@ object RestrictionComparator {
             new.breakMinutes >= old.breakMinutes
     }
 
-    /** Fewer delivery times and fewer allowed apps hold notifications for longer. */
     fun scheduledNotifications(
+        old: ScheduledNotificationsConfig,
+        new: ScheduledNotificationsConfig
+    ): Boolean = heldNotifications(old, new) && NotificationFilterRules.isSameOrStricter(old.filter, new.filter)
+
+    /** Fewer delivery times and fewer allowed apps hold notifications for longer. */
+    private fun heldNotifications(
         old: ScheduledNotificationsConfig,
         new: ScheduledNotificationsConfig
     ): Boolean {

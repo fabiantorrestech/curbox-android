@@ -103,6 +103,15 @@ class ReducersFragment : Fragment() {
             startActivity(intent)
         }
 
+        view.findViewById<MaterialCardView>(R.id.card_notification_filter).setOnClickListener {
+            startActivity(
+                neth.iecal.curbox.ui.activity.NotificationFilterActivity.intentFor(
+                    requireContext(),
+                    neth.iecal.curbox.ui.activity.NotificationFilterActivity.SCREEN_SETTINGS
+                )
+            )
+        }
+
         val urgeSurfCard = view.findViewById<MaterialCardView>(R.id.card_urge_surf)
         urgeSurfCard.setOnClickListener {
             val intent = Intent(requireContext(), FragmentActivity::class.java).apply {

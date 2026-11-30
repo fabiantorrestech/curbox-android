@@ -28,7 +28,9 @@ class ScheduledNotificationsViewModel(application: Application) : AndroidViewMod
 
     fun updateIsActive(isActive: Boolean) {
         val current = _configState.value
-        if (current.isActive != isActive) updateConfig(current.copy(isActive = isActive))
+        // Only one of the two can be on: holding until set times, or the notification filter.
+        val filter = if (isActive) current.filter.copy(isActive = false) else current.filter
+        if (current.isActive != isActive) updateConfig(current.copy(isActive = isActive, filter = filter))
     }
 
     fun updateAllowedApps(allowedApps: List<String>) {
