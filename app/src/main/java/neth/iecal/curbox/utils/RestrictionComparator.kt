@@ -203,8 +203,16 @@ object RestrictionComparator {
             new.breakMinutes >= old.breakMinutes
     }
 
-    /** Fewer delivery times and fewer allowed apps hold notifications for longer. */
+    // NotificationFilterRules is named in full instead of imported, so other patches
+    // that add imports to this file don't conflict with this one.
     fun scheduledNotifications(
+        old: ScheduledNotificationsConfig,
+        new: ScheduledNotificationsConfig
+    ): Boolean = heldNotifications(old, new) &&
+        neth.iecal.curbox.blockers.NotificationFilterRules.isSameOrStricter(old.filter, new.filter)
+
+    /** Fewer delivery times and fewer allowed apps hold notifications for longer. */
+    private fun heldNotifications(
         old: ScheduledNotificationsConfig,
         new: ScheduledNotificationsConfig
     ): Boolean {

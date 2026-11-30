@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.CrashLogger
 import neth.iecal.curbox.R
+import neth.iecal.curbox.blockers.NotificationFilter
 import neth.iecal.curbox.data.models.ScheduledNotificationsConfig
 import neth.iecal.curbox.ui.activity.FragmentActivity
 import neth.iecal.curbox.utils.DataStoreManager
@@ -49,6 +50,8 @@ class ScheduledNotificationsService : NotificationListenerService() {
     private var heldCount = 0
     private var pingAtMs = 0L
 
+    private val filter by lazy { NotificationFilter(this, scope, crashLogger) }
+
     private val pingCheck = Runnable {
         runSafely { pingIfDue(System.currentTimeMillis()) }
     }
@@ -59,6 +62,7 @@ class ScheduledNotificationsService : NotificationListenerService() {
             try {
                 DataStoreManager(applicationContext).settings.collectLatest { settings ->
                     config = settings.scheduledNotificationsConfig
+                    runSafely { filter.updateSettings(settings) }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -69,6 +73,7 @@ class ScheduledNotificationsService : NotificationListenerService() {
     }
 
     override fun onListenerConnected() {
+        runSafely { filter.onConnected() }
         runSafely {
             // After a restart the count is gone, but the held notifications are still snoozed.
             if (heldCount > 0) return
@@ -87,6 +92,7 @@ class ScheduledNotificationsService : NotificationListenerService() {
             sbn ?: return
             val now = System.currentTimeMillis()
             pingIfDue(now)
+            if (filter.onPosted(sbn)) return
             if (!config.isActive || !shouldHold(sbn)) return
 
             val last = config.lastDeliveryAtMs(now)
@@ -97,6 +103,10 @@ class ScheduledNotificationsService : NotificationListenerService() {
             if (!sbn.isGroupSummary()) heldCount++
             schedulePing(next, now)
         }
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification?) {
+        runSafely { sbn?.let(filter::onRemoved) }
     }
 
     private fun shouldHold(sbn: StatusBarNotification): Boolean {
@@ -171,6 +181,7 @@ class ScheduledNotificationsService : NotificationListenerService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(pingCheck)
+        runSafely { filter.onDestroy() }
         scope.cancel()
         super.onDestroy()
     }

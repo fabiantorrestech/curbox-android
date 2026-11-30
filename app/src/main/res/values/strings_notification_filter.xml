@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Entry on the Scheduled Notifications screen -->
+    <string name="nf_entry_title">Notification Filter</string>
+    <string name="nf_entry_desc">Instead of holding notifications until set times, take away the ones from apps you did not allow and keep them in a list you can read any time.</string>
+
+    <!-- Settings screen -->
+    <string name="nf_settings_title">Notification filter</string>
+    <string name="nf_intro">Only the apps you allow can notify you. Notifications from every other app are taken away as they arrive and kept in a list for 7 days. For example, chats and calls come through, but shopping deals and app updates wait in the list.</string>
+    <string name="nf_enable">Turn on the notification filter</string>
+    <string name="nf_hold_turned_off">Scheduled Notifications was turned off, because only one of the two can be on.</string>
+    <string name="nf_open_list">See filtered notifications</string>
+    <string name="nf_allowed_apps">APPS THAT CAN ALWAYS NOTIFY</string>
+    <string name="nf_allowed_apps_note">The first time you turn the filter on, Curbox picks apps for people, time and money, like messages, calls, mail, alarms, calendars, banks, rides and orders. It also hides ads and tips from those apps. Music controls always show. Change them any time.</string>
+    <string name="nf_use_suggested">Use suggested apps</string>
+    <string name="nf_channels">Rules for each type of notification</string>
+    <string name="nf_channels_desc">Let one type of notification through from an app you did not allow, or filter one type from an app you did allow.</string>
+    <string name="nf_hide_ongoing">Also filter ongoing notifications</string>
+    <string name="nf_hide_ongoing_desc">Ongoing notifications are ones you cannot swipe away, like a running timer or a sync in progress. Music controls always show. They are hidden for an hour at a time and are not saved to the list. If you turn this off, they come back within an hour.</string>
+    <string name="nf_apps_title">Apps that can notify</string>
+    <string name="nf_apps_intro">Check an app to let all its notifications through. Tap an app to allow or filter single types, or set keywords.</string>
+    <string name="nf_apps_strip_title">Persistent Notification Filter</string>
+    <string name="nf_apps_strip_intro">Check an app to move all its notifications you cannot swipe away into the Persistent notifications section. Tap an app to pick single types.</string>
+    <string name="nf_apps_search">Search apps</string>
+    <string name="nf_app_custom">custom (%d)</string>
+    <string name="nf_app_strip_all">In the section</string>
+    <string name="nf_app_strip_some">Some types in the section</string>
+    <string name="nf_use_suggested_confirm">Curbox picks the allowed apps again from what is installed now, and adds its suggested type rules. Apps you picked yourself are replaced.</string>
+    <string name="nf_strip_title">PERSISTENT NOTIFICATIONS</string>
+    <string name="nf_strip_title_count">PERSISTENT NOTIFICATIONS (%d)</string>
+    <string name="nf_strip_expand">Show persistent notifications</string>
+    <string name="nf_strip_collapse">Hide persistent notifications</string>
+    <string name="nf_strip_apps">Persistent Notification Filter</string>
+    <string name="nf_strip_apps_desc">For notifications you cannot swipe away, like a sync or a status. Pick whole apps here, or tap an app to pick single types. They leave your shade and show in the Persistent notifications section at the top of your filtered list. It can be up to an hour behind.</string>
+    <string name="nf_strip_checkbox">Keep in the strip instead of the shade (only for notifications you cannot swipe away)</string>
+    <string name="nf_strip_remove">Show in the shade again</string>
+    <string name="nf_strip_remove_message">This app goes back to your shade within an hour. Android does not let Curbox bring it back sooner.</string>
+    <string name="nf_reset_count">Opening the list clears the count</string>
+    <string name="nf_reset_count_desc">On: once you open the list, the count goes back to 0. Off: the count stays until you open, swipe away, or clear each notification.</string>
+    <string name="nf_filter_blocked">Always filter apps Curbox is blocking</string>
+    <string name="nf_filter_blocked_desc">While an app group is blocking an app, its notifications are filtered even if you allowed the app.</string>
+    <string name="nf_blocked_allow_through">Apps that still notify while blocked</string>
+    <string name="nf_reminders">REMINDERS TO CHECK YOUR LIST</string>
+    <string name="nf_reminders_desc">Curbox reminds you at these times, but only when there is something new in the list. A reminder can come up to 10 minutes late.</string>
+    <string name="nf_add_reminder">Add</string>
+    <string name="nf_pick_reminder_time">Pick a reminder time</string>
+    <string name="nf_note">Calls and alarms always come through. Apps that are part of Android, like system messages, come through unless you set a rule for them. A notification may make a short sound before Curbox takes it away. Filtered notifications stay on this phone and are never sent anywhere.</string>
+    <string name="nf_access_title">Allow notification access</string>
+    <string name="nf_access_message">Curbox needs notification access to take away notifications from apps you did not allow and keep them in your list. They stay on this phone and are never sent anywhere.</string>
+    <string name="nf_access_missing">Notification access is off, so nothing is being filtered.</string>
+    <string name="nf_allow_access">Allow access</string>
+    <string name="nf_pending_change">This change waits for your settings change delay before it applies.</string>
+
+    <!-- List screen -->
+    <string name="nf_list_title">Filtered notifications</string>
+    <string name="nf_list_empty">Filtered notifications from apps that are not allowed will appear here.</string>
+    <string name="nf_list_off">The notification filter is off. Turn it on in settings.</string>
+    <string name="nf_clear_all">Clear all</string>
+    <string name="nf_clear_all_confirm">Clear all filtered notifications?</string>
+    <string name="nf_clear">Clear</string>
+    <string name="nf_no_text">No text</string>
+    <string name="nf_settings">Settings</string>
+    <string name="nf_today">Today</string>
+    <string name="nf_yesterday">Yesterday</string>
+    <string name="nf_open_failed">This notification can no longer open its page, so Curbox opened the app.</string>
+    <string name="nf_cannot_open">This app cannot be opened.</string>
+
+    <!-- Channels screen -->
+    <string name="nf_channels_title">Types of notifications</string>
+    <string name="nf_channels_intro">Every type of notification your apps sent in the last 7 days, the busiest first. Tap one to set a rule. <b>Curbox can only act on types it has seen.</b></string>
+    <string name="nf_channels_empty">Nothing yet. Curbox counts notifications while the filter or Scheduled Notifications is on.</string>
+    <string name="nf_channel_unnamed">Unnamed type</string>
+    <string name="nf_channel_counts">%1$d new, %2$d updates, %3$d filtered</string>
+    <string name="nf_rule_default_through">Allowed</string>
+    <string name="nf_rule_default_filtered">Filtered</string>
+    <string name="nf_rule_always_allow">Always allowed</string>
+    <string name="nf_rule_always_filter">Always filtered</string>
+    <string name="nf_rule_while_blocked">, even while blocked</string>
+    <string name="nf_rule_dialog_default">No rule (follow the app)</string>
+    <string name="nf_rule_dialog_allow">Allow notification type</string>
+    <string name="nf_rule_dialog_filter">Filter out</string>
+    <string name="nf_rule_dialog_while_blocked">Let through even while Curbox blocks this app</string>
+    <string name="nf_rule_keywords">, keywords</string>
+    <string name="nf_type_details">%1$s, importance %2$d. Seen %3$d times lately, %4$d filtered.</string>
+    <string name="nf_type_details_unseen">Not seen lately.</string>
+    <string name="nf_keywords_allow">Always allow if it contains</string>
+    <string name="nf_keywords_filter">Filter out if it contains</string>
+    <string name="nf_keywords_hint">Add a word, then tap enter</string>
+    <string name="nf_keywords_note">Curbox looks for these words in the title and text, ignoring capitals. Allow words win over filter words.</string>
+    <string name="nf_keywords_saved">Keywords saved.</string>
+    <string name="nf_all_types_from_app">All types from this app</string>
+
+    <!-- App types screen -->
+    <string name="nf_app_types_intro">Every type of notification Curbox has seen from this app in the last 30 days. <b>Curbox can only act on types it has seen, or names you add here.</b></string>
+    <string name="nf_app_keywords">KEYWORDS FOR EVERY TYPE FROM THIS APP</string>
+    <string name="nf_app_types_seen">TYPES CURBOX HAS SEEN</string>
+    <string name="nf_app_types_by_name">TYPES ADDED BY NAME</string>
+    <string name="nf_add_by_name">Add a type by its name</string>
+    <string name="nf_add_by_name_note">Use the name exactly as it shows in Android settings, under the notifications for this app. Group headings like Chats are not types, so they do not match.</string>
+    <string name="nf_add_by_name_hint">Type name</string>
+    <string name="nf_added_by_name">Added by name</string>
+    <string name="nf_remove">Remove</string>
+    <string name="nf_app_types_empty">Curbox has not seen a notification from this app yet.</string>
+    <string name="nf_save">Save</string>
+    <string name="nf_export">Export counts</string>
+    <string name="nf_export_done">Counts saved.</string>
+    <string name="nf_export_failed">Could not save the counts.</string>
+    <string name="nf_silent">silent</string>
+    <string name="nf_makes_sound">makes a sound</string>
+
+    <!-- Notifications -->
+    <string name="nf_channel_count">Notification filter</string>
+    <string name="nf_channel_reminders">Notification filter reminders</string>
+    <string name="nf_count_title">Notification filter is on</string>
+    <string name="nf_count_none">Nothing new filtered</string>
+    <plurals name="nf_count_some">
+        <item quantity="one">%d new filtered notification. Tap to read.</item>
+        <item quantity="other">%d new filtered notifications. Tap to read.</item>
+    </plurals>
+    <string name="nf_reminder_title">Time to check your notifications</string>
+    <plurals name="nf_reminder_body">
+        <item quantity="one">%d filtered notification is waiting.</item>
+        <item quantity="other">%d filtered notifications are waiting.</item>
+    </plurals>
+</resources>
